@@ -1,0 +1,11 @@
+﻿@page "/Test-render"
+
+<h3>Test Render</h3>
+<p>If you see this, the page is rendering.</p>
+
+@code {
+    protected override void OnAfterRender(bool firstRender)
+    {
+        Console.WriteLine($"Test Render OnAfterRender called, firstRender={firstRender}");
+    }
+}

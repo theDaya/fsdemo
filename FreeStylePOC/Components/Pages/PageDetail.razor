@@ -1,0 +1,367 @@
+﻿@page "/pageDetail/{id:int}"
+@rendermode InteractiveServer
+@using FreeStyler.Components.Models
+@using FreeStyler.Services
+@inject StyleService StyleService
+@inject NavigationManager NavManager
+@inject IJSRuntime JSRuntime
+
+@if (currentStyle == null)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <div class="detail-container">
+        <div class="image-section">
+            <div class="image-wrapper @(isImageLoading ? "loading" : "")">
+                <img src="@currentImage" alt="@currentStyle.Name" class="main-image" />
+                @if (isImageLoading)
+                {
+                    <div class="skeleton-loader"></div>
+                }
+            </div>
+
+            <div class="thumbnail-row">
+                @for (int i = 1; i <= totalImages; i++)
+                {
+                    <img src="@GetImageUrl(i)"
+                         class="thumb @(i == imageIndex ? "active-thumb" : "")"
+                         @onclick="() => SelectImage(i)" />
+                }
+            </div>
+
+            <div class="carousel-controls">
+                <button @onclick="PrevImage">⟨</button>
+                <button @onclick="NextImage">⟩</button>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <h2>@currentStyle.Name</h2>
+            <p><b>Colour:</b> @currentStyle.Colour</p>
+            <p><b>RSP:</b> R @currentStyle.RSP</p>
+            <p><b>Cost:</b> R @currentStyle.Cost_Price</p>
+
+            <div class="nav-buttons">
+                <button @onclick="Prev">Previous</button>
+                <button @onclick="Next">Next</button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private List<Style>? styles;
+    private Style? currentStyle;
+    private int currentIndex;
+
+    private int imageIndex = 1;
+    private int totalImages = 3;
+    private string currentImage = string.Empty;
+    private bool isImageLoading = false;
+
+    private static HashSet<string> cachedImages = new(); // client-side memory cache
+
+    protected override async Task OnInitializedAsync()
+    {
+        styles = await StyleService.GetStylesAsync();
+        LoadStyle(Id);
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (styles == null)
+            styles = await StyleService.GetStylesAsync();
+
+        LoadStyle(Id);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (currentStyle != null)
+        {
+            await PreloadImages();
+            await PreloadNextProduct();
+        }
+    }
+
+    void LoadStyle(int id)
+    {
+        if (styles == null) return;
+
+        currentIndex = styles.FindIndex(s => s.Id == id);
+        if (currentIndex >= 0)
+        {
+            currentStyle = styles[currentIndex];
+            imageIndex = 1;
+            UpdateImage();
+        }
+    }
+
+    void Next()
+    {
+        if (styles == null) return;
+        currentIndex = (currentIndex + 1) % styles.Count;
+        NavManager.NavigateTo($"/pageDetail/{styles[currentIndex].Id}", forceLoad: false);
+    }
+
+    void Prev()
+    {
+        if (styles == null) return;
+        currentIndex = (currentIndex - 1 + styles.Count) % styles.Count;
+        NavManager.NavigateTo($"/pageDetail/{styles[currentIndex].Id}", forceLoad: false);
+    }
+
+    async void NextImage()
+    {
+        imageIndex = imageIndex == totalImages ? 1 : imageIndex + 1;
+        await UpdateImageAsync();
+    }
+
+    async void PrevImage()
+    {
+        imageIndex = imageIndex == 1 ? totalImages : imageIndex - 1;
+        await UpdateImageAsync();
+    }
+
+    async void SelectImage(int index)
+    {
+        imageIndex = index;
+        await UpdateImageAsync();
+    }
+
+    async Task UpdateImageAsync()
+    {
+        if (currentStyle == null) return;
+
+        var url = GetImageUrl(imageIndex);
+        if (!cachedImages.Contains(url))
+        {
+            isImageLoading = true;
+            StateHasChanged();
+
+            await JSRuntime.InvokeVoidAsync("preloadImage", url);
+            cachedImages.Add(url);
+
+            await Task.Delay(100); // small fade delay
+            isImageLoading = false;
+        }
+
+        currentImage = url;
+        StateHasChanged();
+    }
+
+    void UpdateImage() => currentImage = GetImageUrl(imageIndex);
+
+    string GetImageUrl(int index)
+    {
+        return $"https://cdn.media.amplience.net/i/truworths/prod{currentStyle?.Name}_{index}?fmt=jpg&fmt.jpeg.interlaced=true&w=291&h=291";
+    }
+
+    async Task PreloadImages()
+    {
+        if (currentStyle == null) return;
+
+        for (int i = 1; i <= totalImages; i++)
+        {
+            var url = GetImageUrl(i);
+            if (!cachedImages.Contains(url))
+            {
+                await JSRuntime.InvokeVoidAsync("preloadImage", url);
+                cachedImages.Add(url);
+            }
+        }
+    }
+
+    async Task PreloadNextProduct()
+    {
+        if (styles == null) return;
+
+        int nextIndex = (currentIndex + 1) % styles.Count;
+        var nextProduct = styles[nextIndex];
+        var url = $"https://cdn.media.amplience.net/i/truworths/prod{nextProduct.Name}_1?fmt=jpg&fmt.jpeg.interlaced=true&w=291&h=291";
+        if (!cachedImages.Contains(url))
+        {
+            await JSRuntime.InvokeVoidAsync("preloadImage", url);
+            cachedImages.Add(url);
+        }
+    }
+}
+
+<style>
+    /* ---------- Layout Container ---------- */
+    .detail-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 40px;
+        align-items: flex-start;
+        justify-content: center;
+        padding: 40px 20px;
+        background-color: #fafafa;
+    }
+
+    /* ---------- Image Section ---------- */
+    .image-section {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 15px;
+    }
+
+    /* ---------- Main Image ---------- */
+    .image-wrapper {
+        position: relative;
+        width: 420px;
+        height: 420px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        overflow: hidden;
+        border-radius: 10px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    }
+
+    .main-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 10px;
+        transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .image-wrapper.loading .main-image {
+        opacity: 0.3;
+    }
+
+    .main-image:hover {
+        transform: scale(1.03);
+    }
+
+    /* ---------- Loading Skeleton ---------- */
+    .skeleton-loader {
+        position: absolute;
+        inset: 0;
+        border-radius: 10px;
+        background: linear-gradient(90deg, #eee, #ddd, #eee);
+        background-size: 200% 100%;
+        animation: shimmer 1.4s infinite;
+        z-index: 1;
+    }
+
+   
+
+    /* ---------- Carousel Arrows ---------- */
+    .carousel-controls {
+        position: absolute;
+        top: 50%;
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        transform: translateY(-50%);
+        pointer-events: none;
+    }
+
+        .carousel-controls button {
+            pointer-events: auto;
+            background-color: rgba(0, 0, 0, 0.5);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 44px;
+            height: 44px;
+            font-size: 22px;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.2s ease;
+        }
+
+            .carousel-controls button:hover {
+                background-color: rgba(0, 0, 0, 0.7);
+                transform: scale(1.1);
+            }
+
+    /* ---------- Thumbnail Row ---------- */
+    .thumbnail-row {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        margin-top: 10px;
+        flex-wrap: wrap;
+    }
+
+    .thumb {
+        width: 70px;
+        height: 70px;
+        border-radius: 6px;
+        object-fit: cover;
+        cursor: pointer;
+        opacity: 0.7;
+        border: 2px solid transparent;
+        transition: all 0.2s ease;
+    }
+
+        .thumb:hover {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+
+    .active-thumb {
+        opacity: 1;
+        border-color: #222;
+    }
+
+    /* ---------- Info Section ---------- */
+    .info-section {
+        flex: 1;
+        max-width: 420px;
+        background: white;
+        padding: 25px;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+
+        .info-section h2 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            color: #222;
+        }
+
+        .info-section p {
+            margin: 6px 0;
+            font-size: 1rem;
+            color: #333;
+        }
+
+        .info-section b {
+            color: #000;
+        }
+
+    /* ---------- Navigation Buttons ---------- */
+    .nav-buttons {
+        margin-top: 20px;
+        display: flex;
+        gap: 10px;
+    }
+
+        .nav-buttons button {
+            flex: 1;
+            padding: 10px 16px;
+            background-color: #0078d4;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.2s ease;
+        }
+
+            .nav-buttons button:hover {
+                background-color: #005fa3;
+                transform: translateY(-2px);
+            }
+
+    
+</style>

@@ -1,0 +1,9 @@
+/* Simple centered content shell; no sidebar */
+.ml-shell[b-vyyk8d7jfn] {
+    padding: 24px;
+}
+
+.ml-content[b-vyyk8d7jfn] {
+    max-width: 960px;
+    margin: 0 auto;
+}

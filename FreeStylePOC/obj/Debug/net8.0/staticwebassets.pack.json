@@ -1,0 +1,57 @@
+{
+  "Files": [
+    {
+      "Id": "C:\\DayalanTest\\FreeStylePOC\\obj\\Debug\\net8.0\\scopedcss\\projectbundle\\FreeStyler.bundle.scp.css",
+      "PackagePath": "staticwebassets\\FreeStyler.bundle.scp.css"
+    },
+    {
+      "Id": "C:\\DayalanTest\\FreeStylePOC\\wwwroot\\Index.html",
+      "PackagePath": "staticwebassets\\Index.html"
+    },
+    {
+      "Id": "C:\\DayalanTest\\FreeStylePOC\\wwwroot\\app.css",
+      "PackagePath": "staticwebassets\\app.css"
+    },
+    {
+      "Id": "C:\\DayalanTest\\FreeStylePOC\\wwwroot\\bootstrap\\bootstrap.min.css",
+      "PackagePath": "staticwebassets\\bootstrap\\bootstrap.min.css"
+    },
+    {
+      "Id": "C:\\DayalanTest\\FreeStylePOC\\wwwroot\\bootstrap\\bootstrap.min.css.map",
+      "PackagePath": "staticwebassets\\bootstrap\\bootstrap.min.css.map"
+    },
+    {
+      "Id": "C:\\DayalanTest\\FreeStylePOC\\wwwroot\\data\\styles.json",
+      "PackagePath": "staticwebassets\\data\\styles.json"
+    },
+    {
+      "Id": "C:\\DayalanTest\\FreeStylePOC\\wwwroot\\favicon.png",
+      "PackagePath": "staticwebassets\\favicon.png"
+    },
+    {
+      "Id": "C:\\DayalanTest\\FreeStylePOC\\wwwroot\\js\\embedInterop.js",
+      "PackagePath": "staticwebassets\\js\\embedInterop.js"
+    },
+    {
+      "Id": "C:\\DayalanTest\\FreeStylePOC\\wwwroot\\js\\postMessage.js",
+      "PackagePath": "staticwebassets\\js\\postMessage.js"
+    },
+    {
+      "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.FreeStyler.Microsoft.AspNetCore.StaticWebAssets.props",
+      "PackagePath": "build\\Microsoft.AspNetCore.StaticWebAssets.props"
+    },
+    {
+      "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.build.FreeStyler.props",
+      "PackagePath": "build\\FreeStyler.props"
+    },
+    {
+      "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.buildMultiTargeting.FreeStyler.props",
+      "PackagePath": "buildMultiTargeting\\FreeStyler.props"
+    },
+    {
+      "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.buildTransitive.FreeStyler.props",
+      "PackagePath": "buildTransitive\\FreeStyler.props"
+    }
+  ],
+  "ElementsToRemove": []
+}

@@ -1,0 +1,114 @@
+﻿@page "/"
+@rendermode InteractiveServer
+@using FreeStyler.Components.Models
+@using FreeStyler.Services
+@inject StyleService StyleService
+@inject NavigationManager NavManager
+
+<h3>Gallery</h3>
+
+
+@if (pagedResult == null)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <div class="grid">
+        @foreach (var style in pagedResult.Items)
+        {
+            <div class="grid-item" @onclick="() => GoToDetail(style.Id)">
+                <img src="@style.Image_Url" alt="@style.Name" />
+                <p>@style.Name</p>
+            </div>
+        }
+    </div>
+
+    <div class="pagination">
+        <button @onclick="PreviousPage" disabled="@(_currentPage == 1)">Previous</button>
+        <span>Page @_currentPage of @TotalPages</span>
+        <button @onclick="NextPage" disabled="@(_currentPage == TotalPages)">Next</button>
+    </div>
+}
+
+@code {
+    private List<Style>? styles;
+    private string message = "Waiting for click...";
+
+    private PagedResult<Style>? pagedResult;
+
+    private int _currentPage = 1;
+    private const int PageSize = 15;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadPage(_currentPage);
+    }
+
+    private async Task LoadPage(int page)
+    {
+        pagedResult = await StyleService.GetStylesPagedAsync(page, PageSize);
+        _currentPage = page;
+    }
+
+    private int TotalPages => pagedResult == null ? 1 :
+        (int)Math.Ceiling((double)pagedResult.TotalCount / PageSize);
+
+    private async Task NextPage()
+    {
+        if (_currentPage < TotalPages)
+            await LoadPage(_currentPage + 1);
+    }
+
+    private async Task PreviousPage()
+    {
+        if (_currentPage > 1)
+            await LoadPage(_currentPage - 1);
+    }
+
+    void BoxClicked()
+    {
+        message = $"Clicked at {DateTime.Now:T}";
+    }
+    // protected override async Task OnInitializedAsync()
+    // {
+    //     styles = await StyleService.GetStylesAsync();
+    // }
+
+    void GoToDetail(int id)
+    {
+        NavManager.NavigateTo($"/pageDetail/{id}");
+    }
+
+    private int currentCount = 0;
+
+
+    private void IncrementCount()
+    {
+        currentCount++;
+    }
+
+}
+
+<style>
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 10px;
+    }
+
+    .grid-item {
+        cursor: pointer;
+        transition: transform 0.2s ease;
+    }
+
+        .grid-item:hover {
+            transform: scale(1.05);
+        }
+
+        .grid-item img {
+            width: 100%;
+            border-radius: 8px;
+            display: block;
+        }
+</style>

@@ -1,0 +1,24 @@
+﻿@page "/embed-listener"
+@inject IJSRuntime JS
+
+<h3>Listening for embed messages...</h3>
+
+@code {
+    private DotNetObjectReference<EmbedListener>? dotNetRef;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            dotNetRef = DotNetObjectReference.Create(this);
+            await JS.InvokeVoidAsync("embedInterop.init", dotNetRef);
+            Console.WriteLine("✅ JS interop initialized from Blazor WASM");
+        }
+    }
+
+    [JSInvokable]
+    public void ReceiveStylesPayload(object payload)
+    {
+        Console.WriteLine($"📥 Payload received: {System.Text.Json.JsonSerializer.Serialize(payload)}");
+    }
+}

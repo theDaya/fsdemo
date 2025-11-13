@@ -1,0 +1,83 @@
+﻿@using FreeStyler.Components.Pages
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="/" />
+    <link rel="stylesheet" href="bootstrap/bootstrap.min.css" />
+    <link rel="stylesheet" href="app.css" />
+    <link rel="stylesheet" href="FreeStyler.styles.css" />
+    <link rel="icon" type="image/png" href="favicon.png" />
+    <HeadOutlet />
+</head>
+
+<body>
+    <Routes />
+   
+    <script src="_framework/blazor.web.js"></script>
+    <script src="js/embedInterop.js"></script>
+    <script>
+        window.preloadImage = (url) => {
+            const img = new Image();
+            img.src = url;
+        };
+    </script>
+</body>
+
+</html>
+
+@* @code {
+    [Inject] IJSRuntime JS { get; set; } = default!;
+    [Inject] NavigationManager Nav { get; set; } = default!;
+
+    private DotNetObjectReference<App>? dotNetRef;
+    @inject IWebHostEnvironment Env;
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            dotNetRef = DotNetObjectReference.Create(this);
+            await JS.InvokeVoidAsync("embedInterop.initialize", dotNetRef);
+            Console.WriteLine("✅ Embed listener initialized");
+        }
+    }
+
+    [JSInvokable]
+    public async Task ReceivePayload(string payloadJson)
+    {
+        Console.WriteLine($"📦 Received payload: {payloadJson}");
+        try
+        {
+            var filePath = Path.Combine(Env.WebRootPath, "data", "styles.json");
+            Console.WriteLine(filePath);
+            await File.WriteAllTextAsync(filePath, payloadJson);
+            Console.WriteLine($"✅ styles.json updated with {payloadJson.Length} chars at {filePath}");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"❌ Error writing JSON: {ex.Message}");
+        }
+        // try
+        // {
+
+        //     var product = System.Text.Json.JsonSerializer.Deserialize<ProductPayload>(payloadJson);
+        //     if (product != null)
+        //     {
+        //         Nav.NavigateTo($"/pageDetail/{product.id}");
+        //     }
+        // }
+        // catch (Exception ex)
+        // {
+        //     Console.WriteLine($"Error parsing payload: {ex.Message}");
+        // }
+    }
+
+    public class ProductPayload
+    {
+        public int id { get; set; }
+        public string colour { get; set; } = "";
+    }
+} *@
